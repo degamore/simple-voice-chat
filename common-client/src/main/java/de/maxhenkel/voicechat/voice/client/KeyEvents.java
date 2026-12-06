@@ -32,6 +32,7 @@ public class KeyEvents {
     public static KeyMapping KEY_GROUP;
     public static KeyMapping KEY_TOGGLE_RECORDING;
     public static KeyMapping KEY_ADJUST_VOLUMES;
+    public static KeyMapping KEY_MUTE_GROUP;
 
     public static KeyMapping[] ALL_KEYS;
 
@@ -56,8 +57,10 @@ public class KeyEvents {
         KEY_TOGGLE_RECORDING = ClientCompatibilityManager.INSTANCE.registerKeyBinding(new KeyMapping("key.voice_chat_toggle_recording", InputConstants.UNKNOWN.getValue(), "key.categories.voicechat"));
         KEY_ADJUST_VOLUMES = ClientCompatibilityManager.INSTANCE.registerKeyBinding(new KeyMapping("key.voice_chat_adjust_volumes", InputConstants.UNKNOWN.getValue(), "key.categories.voicechat"));
 
+        KEY_MUTE_GROUP = ClientCompatibilityManager.INSTANCE.registerKeyBinding(new KeyMapping("key.voice_chat_mute_group", InputConstants.UNKNOWN.getValue(), "key.categories.voicechat"));
+
         ALL_KEYS = new KeyMapping[]{
-                KEY_PTT, KEY_WHISPER, KEY_MUTE, KEY_DISABLE, KEY_HIDE_ICONS, KEY_VOICE_CHAT, KEY_VOICE_CHAT_SETTINGS, KEY_GROUP, KEY_TOGGLE_RECORDING, KEY_ADJUST_VOLUMES
+                KEY_PTT, KEY_WHISPER, KEY_MUTE, KEY_DISABLE, KEY_HIDE_ICONS, KEY_VOICE_CHAT, KEY_VOICE_CHAT_SETTINGS, KEY_GROUP, KEY_TOGGLE_RECORDING, KEY_ADJUST_VOLUMES, KEY_MUTE_GROUP
         };
     }
 
@@ -138,6 +141,11 @@ public class KeyEvents {
 
         if (KEY_TOGGLE_RECORDING.consumeClick() && client != null) {
             ClientManager.getClient().toggleRecording();
+        }
+
+        if (KEY_MUTE_GROUP.consumeClick()) {
+            boolean muted = GroupMute.toggle();
+            player.displayClientMessage(Component.translatable(muted ? "message.voicechat.group_muted" : "message.voicechat.group_unmuted"), true);
         }
 
         if (KEY_HIDE_ICONS.consumeClick()) {
