@@ -7,6 +7,7 @@ import de.maxhenkel.voicechat.gui.GroupType;
 import de.maxhenkel.voicechat.gui.VoiceChatScreenBase;
 import de.maxhenkel.voicechat.gui.tooltips.DisableTooltipSupplier;
 import de.maxhenkel.voicechat.gui.tooltips.HideGroupHudTooltipSupplier;
+import de.maxhenkel.voicechat.gui.tooltips.MuteGroupTooltipSupplier;
 import de.maxhenkel.voicechat.gui.tooltips.MuteTooltipSupplier;
 import de.maxhenkel.voicechat.gui.widgets.ForceableToggleImageButton;
 import de.maxhenkel.voicechat.gui.widgets.ImageButton;
@@ -15,6 +16,7 @@ import de.maxhenkel.voicechat.net.ClientServerNetManager;
 import de.maxhenkel.voicechat.net.LeaveGroupPacket;
 import de.maxhenkel.voicechat.voice.client.ClientManager;
 import de.maxhenkel.voicechat.voice.client.ClientPlayerStateManager;
+import de.maxhenkel.voicechat.voice.client.GroupMute;
 import de.maxhenkel.voicechat.voice.common.ClientGroup;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
@@ -31,6 +33,7 @@ public class GroupScreen extends VoiceChatScreenBase {
     protected static final Identifier MICROPHONE = Identifier.fromNamespaceAndPath(Voicechat.MODID, "icons/microphone_button");
     protected static final Identifier SPEAKER = Identifier.fromNamespaceAndPath(Voicechat.MODID, "icons/speaker_button");
     protected static final Identifier GROUP_HUD = Identifier.fromNamespaceAndPath(Voicechat.MODID, "icons/group_hud_button");
+    protected static final Identifier GROUP_MUTE = Identifier.fromNamespaceAndPath(Voicechat.MODID, "icons/group_mute_button");
     protected static final Component TITLE = Component.translatable("gui.voicechat.group.title");
     protected static final Component LEAVE_GROUP = Component.translatable("message.voicechat.leave_group");
 
@@ -46,6 +49,7 @@ public class GroupScreen extends VoiceChatScreenBase {
     protected ForceableToggleImageButton mute;
     protected ForceableToggleImageButton disable;
     protected ToggleImageButton showHUD;
+    protected ToggleImageButton muteGroup;
     protected ImageButton leave;
 
     public GroupScreen(ClientGroup group) {
@@ -88,6 +92,11 @@ public class GroupScreen extends VoiceChatScreenBase {
             VoicechatClient.CLIENT_CONFIG.showGroupHud.set(!VoicechatClient.CLIENT_CONFIG.showGroupHud.get()).save();
         }, new HideGroupHudTooltipSupplier(this));
         addRenderableWidget(showHUD);
+
+        muteGroup = new ToggleImageButton(guiLeft + 7 + (buttonSize + 3) * 3, buttonY, GROUP_MUTE, GroupMute::isMuted, button -> {
+            GroupMute.toggle();
+        }, new MuteGroupTooltipSupplier());
+        addRenderableWidget(muteGroup);
 
         leave = new ImageButton(guiLeft + xSize - buttonSize - 7, buttonY, LEAVE, button -> {
             ClientServerNetManager.sendToServer(new LeaveGroupPacket());
