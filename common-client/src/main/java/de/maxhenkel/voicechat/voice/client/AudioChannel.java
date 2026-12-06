@@ -117,6 +117,10 @@ public class AudioChannel extends Thread {
                 }
                 lastPacketTime = Utils.getMilliseconds();
 
+                if (packet instanceof GroupSoundPacket && GroupMute.isMuted()) {
+                    continue;
+                }
+
                 if (!packet.isFromClientAudioChannel() && lastSequenceNumber >= 0 && packet.getSequenceNumber() <= lastSequenceNumber) {
                     continue;
                 }
